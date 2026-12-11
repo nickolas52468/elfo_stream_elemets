@@ -31,13 +31,13 @@ body {
 
     /* Variaveis da pagina (valores que podem se repetir por todo o widget */
     --bg-crow-bar-layer0: url(
-        'medias/bar-layer-0.png'
+        'https://raw.githubusercontent.com/nickolas52468/celulelfo_widget/refs/heads/master/corvos_widget/medias/bar-layer-0.png'
         ) no-repeat center center / contain;
     --bg-crow-bar-layer1: url(
-        'medias/bar-layer-1.png'
+        'https://raw.githubusercontent.com/nickolas52468/celulelfo_widget/refs/heads/master/corvos_widget/medias/bar-layer-1.png'
         ) no-repeat center center / contain;
     --bg-crow-bar-layer2: url(
-        'medias/bar-layer-2.png'
+        'https://raw.githubusercontent.com/nickolas52468/celulelfo_widget/refs/heads/master/corvos_widget/medias/bar-layer-2.png'
         ) no-repeat center center / contain;
     --bg-crow-char: url(
         'medias/bar-layer-2.png'

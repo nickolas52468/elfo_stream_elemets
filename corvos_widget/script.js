@@ -1,219 +1,143 @@
-/* =====================================
-   CONFIGURAÇÕES DA META
-===================================== */
-
-const CONFIG = {
-    goal: 500,
-    currency: "BRL",
-    celebrationDuration: 4000
-};
+let index;
+let goal; 
+let fieldData;
+let userLocale;
+let prevCount;
+let timeout;
+let initialValue = 0;
 
 
-/* =====================================
-   VARIÁVEIS
-===================================== */
+function getElement(id) {
+    return document.getElementById(id);
+}
 
-let currentAmount = 0;
-let celebrationTimer = null;
-
-const progressFill =
-    document.getElementById("progress-fill");
-
-const currentValue =
-    document.getElementById("current-value");
-
-const targetValue =
-    document.getElementById("target-value");
-
-const crowIdle =
-    document.getElementById("crow-idle");
-
-const crowHappy =
-    document.getElementById("crow-happy");
-
-
-/* =====================================
-   FORMATAR DINHEIRO
-===================================== */
-
-function formatMoney(value) {
-    return new Intl.NumberFormat("pt-BR", {
-        style: "currency",
-        currency: CONFIG.currency
-    }).format(value);
+function formatCurrency(value) {
+    return Number(value).toLocaleString(userLocale, {
+        style: 'currency', currency: 'BRL'
+    });
 }
 
 
-/* =====================================
-   ATUALIZAR BARRA E VALORES
-===================================== */
-
-function updateGoal(value) {
-
-    currentAmount = Math.max(
-        0,
-        Number(value) || 0
-    );
-
-    const percentage = Math.min(
-        (currentAmount / CONFIG.goal) * 100,
-        100
-    );
-
-    progressFill.style.width =
-        percentage + "%";
-
-    currentValue.textContent =
-        formatMoney(currentAmount);
-
-    targetValue.textContent =
-        formatMoney(CONFIG.goal);
+function setGoal() {
+    getElement('goal').textContent = formatCurrency(goal);
 }
 
+async function updateBar(ammount) {
+    // console.clear();
+    ammount += initialValue;
+    console.log(`count from ${prevCount} to ${ammount} on session index ${index}`);
+    
+    if (ammount === prevCount) return;
+    clearTimeout(timeout);
+    prevCount = ammount;
+    ammount = Number(ammount) || 0;
 
-/* =====================================
-   CONTROLE DOS CORVOS
-===================================== */
+    let percentage = Number((ammount / goal * 100).toPrecision(3)) || 0;
+    percentage = Math.min(percentage, 100); 
 
-function showCrow(type) {
-
-    if (type === "happy") {
-
-        crowIdle.classList.add("crow-hidden");
-        crowIdle.classList.remove("crow-visible");
-
-        crowHappy.classList.remove("crow-hidden");
-        crowHappy.classList.add("crow-visible");
-
-    } else {
-
-        crowHappy.classList.add("crow-hidden");
-        crowHappy.classList.remove("crow-visible");
-
-        crowIdle.classList.remove("crow-hidden");
-        crowIdle.classList.add("crow-visible");
-
-    }
-}
-
-
-/* =====================================
-   ANIMAÇÃO DE COMEMORAÇÃO
-===================================== */
-
-function celebrateDonation() {
-
-    clearTimeout(celebrationTimer);
-
-    // Mostra o GIF
-    showCrow("happy");
-
-    // Retorna ao corvo estático
-    celebrationTimer = setTimeout(() => {
-
-        showCrow("idle");
-
-    }, CONFIG.celebrationDuration);
+    getElement('progress-fill').style.width = percentage + '%';
+    
+    getElement('count').textContent = formatCurrency(ammount);
 
 }
 
+function startWidget(fieldData,sessionData) {
+    console.clear();
+    console.log("startWidget...");
+    console.dir(sessionData);
 
-/* =====================================
-   LER PROGRESSO DA META
-===================================== */
+    index = 'tip-' + (fieldData.eventPeriod || 'session');
+    const initialTip = sessionData.data[index] ?? {};
+    console.dir({"initialTip":initialTip});
+    initialValue = fieldData.initialValue;
 
-function readGoal(data) {
-
-    const goalData = data["tip-month"];
-
-    if (
-        goalData &&
-        goalData.amount !== undefined
-    ) {
-
-        const newAmount =
-            Number(goalData.amount) || 0;
-
-        // Comemora quando o valor aumenta
-        if (newAmount > currentAmount) {
-            celebrateDonation();
-        }
-
-        updateGoal(newAmount);
-
-    }
-
+    const count = sessionData && initialTip?
+     initialTip.amount??0
+    :
+     0;
+    
+    console.dir(`count on start on [${index}]:${count}`);
+    goal = Number(fieldData.goal) || 1;
+    userLocale = fieldData.userLocale || 'pt-BR';
+    
+    getElement('title').textContent = ` ♦ ${fieldData.titleText || ''} ♦ `;
+    getElement('divider').textContent = fieldData.divider || '/';
+    setGoal();
+    updateBar(Number(count) || 0);
 }
 
+window.addEventListener('onWidgetLoad', async function (obj) {
+    const fieldData = obj.detail.fieldData;
+    const sessionData = obj.detail.session;
 
-/* =====================================
-   CARREGAMENTO INICIAL
-===================================== */
-
-window.addEventListener("onWidgetLoad", function(obj) {
-    const fields = obj.detail.fieldData || {};
-    const sessionData = obj.detail.session?.data || {};
-
-    // Carrega as imagens configuradas nos Fields
-    const barImage = document.getElementById("bar-image");
-
-    if (fields.barImage) {
-        barImage.src = fields.barImage;
-    }
-
-    if (fields.crowIdle) {
-        crowIdle.src = fields.crowIdle;
-    }
-
-    if (fields.crowHappy) {
-        crowHappy.src = fields.crowHappy;
-    }
-
-    // Inicializa a meta
-    readGoal(sessionData);
-
-    showCrow("idle");
+    goal = parseFloat(fieldData["goal"]);
+    userLocale = fieldData["userLocale"];
+    index = 'tip-' + fieldData['eventPeriod'];
+   
+    startWidget(fieldData,sessionData);
+    console.dir(obj.detail);
 });
 
-
-/* =====================================
-   ATUALIZAÇÃO DA SESSÃO
-===================================== */
-
-window.addEventListener("onSessionUpdate", function(obj) {
-
-    readGoal(obj.detail.session);
-
+window.addEventListener('onSessionUpdate', function (obj) {
+    const session = obj.detail.session || {};
+    console.dir(session);
+    if (session[index]) {
+        let count = session[index].amount;
+        console.dir(session[index]);
+        updateBar(count);
+    }else console.error(`session[${index}] not found`);
 });
 
-
-/* =====================================
-   RECEBIMENTO DE DOAÇÃO
-===================================== */
-
-window.addEventListener("onEventReceived", function(obj) {
-
+window.addEventListener('onEventReceived', function (obj) {
     const listener = obj.detail.listener;
+    const data = obj.detail.event;
 
-    if (listener === "tip-latest") {
-
-        celebrateDonation();
-
+    if (listener === 'bot:counter' && data.counter === "goal") {
+        goal = data.value;
+        setGoal();
+        console.dir(data);
+        // updateBar(count);
     }
 
 });
 
 
-/* =====================================
-   ESTADO INICIAL
-===================================== */
+const style = document.createElement('style');
+style.innerHTML = `
+body { /* copiar do style.css */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: transparent; /* Ajuste conforme necessário */
+    --elfo--green:#0ac047;
+    --elfo--purple:#7b2cff;
+    --elfo--purple_gradient: linear-gradient(#7b2cff, #5c00e6);
+    --elfo--green_gradient: linear-gradient(#106c2e, #0ac047);
+    --bg-emote-elfofolove1: url(
+        'https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_1161597862534e0faf7b4865dec7c10c/default/dark/3.0#e=0'
+        ) no-repeat center center / contain;  
+}
+  .sparkle { /* copiar do style.css */
+   position: absolute;
+    width: {sparkleSize}px;
+    aspect-ratio: 1/1;
+    border-radius: 50%;
+    background: var(--bg-emote-elfofolove1);
+    /* background: var(--elfo--green); */
+    opacity: 0;
+    animation: sparkle 3s linear forwards;
+  }
 
-// Esconde o GIF imediatamente
-crowHappy.classList.add("crow-hidden");
-
-// Mostra o corvo estático
-crowIdle.classList.add("crow-visible");
-
-// Inicializa a meta
-updateGoal(0);
-
+  @keyframes sparkle {
+    0% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-50px) scale(0);
+    }
+  }
+`;
+document.head.appendChild(style);

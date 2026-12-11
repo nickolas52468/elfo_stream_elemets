@@ -22,25 +22,6 @@ function setGoal() {
     getElement('goal').textContent = formatCurrency(goal);
 }
 
-
-function createSparkle() {
-    const sparkle = document.createElement('div');
-    sparkle.classList.add('sparkle');
-    sparkle.style.left = `${Math.random() * 80}%`;
-    sparkle.style.top = `${Math.random() * 90}%`;
-    document.getElementById('sparkles').appendChild(sparkle);
-
-    sparkle.addEventListener('animationend', () => {
-        sparkle.remove();
-    });
-}
-
-function addSparkles(num) {
-    for (let i = 0; i < num; i++) {
-        setTimeout(createSparkle, i * 200);
-    }
-}
-
 async function updateBar(ammount) {
     // console.clear();
     ammount += initialValue;
@@ -58,7 +39,6 @@ async function updateBar(ammount) {
     
     getElement('count').textContent = formatCurrency(ammount);
 
-    addSparkles(10); // Adiciona sparkles quando a barra é atualizada
 }
 
 function startWidget(fieldData,sessionData) {
