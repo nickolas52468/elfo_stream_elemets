@@ -1,0 +1,14 @@
+{
+  "barImage": {
+    "type": "image-input",
+    "label": "Arte da barra"
+  },
+  "crowIdle": {
+    "type": "image-input",
+    "label": "Corvo estático"
+  },
+  "crowHappy": {
+    "type": "image-input",
+    "label": "GIF comemorando"
+  }
+}
