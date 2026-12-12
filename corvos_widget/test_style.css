@@ -67,27 +67,47 @@ body {
 
 .legend {
     position: absolute;
-    font-size: 1em;
+    font-size: 28px;
     
-    bottom: 48%;
+    top: 24%;
     left:38%;
 
     display: flex;
     flex-direction: column;
+    justify-content: baseline;
+
+    background-color: aqua;
     /* align-items: center; */
     width: 52%;
     margin-top: 20px; /* Ajuste conforme necessário */
     
     z-index: 50;
-    /* background-color: aquamarine; */
 }
 .legend-content {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+     display: flex;
+    flex-direction: column;
+    gap:4px;
+    justify-content: baseline;
     padding: 0 16px;
 
+    /* background-color: aqua; */
+
+    /* align-items: center; */
+}
+
+/* Valores da meta */
+.legend-content>.values {
+    font-size: 24px;
+    margin-left:16px;
+    flex-direction: row;
+    justify-content: center;
     align-items: center;
+    gap: 9px;
+    font-family: 'Mali', cursive;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
 }
 
 /* =====================================
@@ -188,77 +208,6 @@ body {
     /* background-image: linear-gradient(90deg, #721ed9, #9640ff 50% 100%); */
     background-image: linear-gradient(90deg, #721ed9, #9e50fc 50% 100%);
 }
-
-
-/* =====================================
-   CORVO COMEMORATIVO
-   CAMADA ABAIXO DA BARRA
-===================================== */
-
-#crow-happy {
-    position: absolute;
-
-    left: 0;
-    top: 0;
-
-    width: 900px;
-    height: 300px;
-
-    object-fit: contain;
-    object-position: center;
-
-    z-index: 1;
-
-    display: none;
-
-    pointer-events: none;
-}
-
-
-/* =====================================
-   CORVO ESTÁTICO
-   CAMADA ACIMA DA BARRA
-===================================== */
-
-/* Corvo estático */
-#crow-idle {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 900px;
-    height: 300px;
-
-    object-fit: contain;
-    object-position: center;
-
-    z-index: 4;
-    display: block;
-    pointer-events: none;
-}
-
-/* Corvo comemorativo */
-#crow-happy {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 900px;
-    height: 300px;
-
-    object-fit: contain;
-    object-position: center;
-
-    z-index: 1;
-    display: none;
-    pointer-events: none;
-}
-
-.crow-hidden {
-    display: none !important;
-}
-
-.crow-visible {
-    display: block !important;
-}
 /* =====================================
    INFORMAÇÕES DA META
 ===================================== */
@@ -309,26 +258,7 @@ body {
     text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
 }
 
-/* Valores da meta */
-.goal-values {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 9px;
-    font-family: 'Mali', cursive;
-    font-size: 34px;
-    font-weight: 700;
-    color: #FFFFFF;
-    letter-spacing: 0.5px;
-    text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
-}
 
-/* Informações gerais */
-.goal-information {
-    font-family: 'Mali', cursive;
-    text-align: center;
-    color: #FFFFFF;
-}
 
 /* =====================================
    FUNDO TRANSPARENTE

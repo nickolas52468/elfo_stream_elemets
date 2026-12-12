@@ -151,6 +151,12 @@
   "titleSize": {
     "type": "number",
     "label": "Title font Size",
+    "value": 32,
+    "group": "Text Settings"
+  },
+  "goalSize": {
+    "type": "number",
+    "label": "Goal font Size",
     "value": 24,
     "group": "Text Settings"
   },
